@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crush Responses - Secret Admin Dashboard 💌</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary-pink: #f43f5e;
+      --primary-dark: #be123c;
+      --accent-purple: #8b5cf6;
+      --bg-admin: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text-light: #f8fafc;
+      --text-muted: #94a3b8;
+      --yes-color: #10b981;
+      --yes-bg: rgba(16, 185, 129, 0.15);
+      --no-color: #f43f5e;
+      --no-bg: rgba(244, 63, 94, 0.15);
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-admin);
+      color: var(--text-light);
+      min-height: 100vh;
+      padding: 24px 16px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .admin-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .blob-glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.25;
+    }
+
+    .blob-top {
+      width: 450px;
+      height: 450px;
+      background: #ec4899;
+      top: -100px;
+      left: 20%;
+    }
+
+    .blob-bottom {
+      width: 500px;
+      height: 500px;
+      background: #8b5cf6;
+      bottom: -150px;
+      right: 15%;
+    }
+
+    /* Auth Screen */
+    .auth-screen {
+      min-height: 80vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .auth-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 40px 32px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .auth-icon {
+      font-size: 3rem;
+      margin-bottom: 12px;
+    }
+
+    .auth-card h2 {
+      font-size: 1.6rem;
+      margin-bottom: 8px;
+    }
+
+    .auth-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+
+    .pin-input-wrap {
+      margin-bottom: 16px;
+    }
+
+    .pin-input-wrap input {
+      width: 100%;
+      background: #0f172a;
+      border: 1.5px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      color: #fff;
+      font-size: 1.1rem;
+      text-align: center;
+      letter-spacing: 4px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .pin-input-wrap input:focus {
+      border-color: var(--primary-pink);
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.2);
+    }
+
+    .auth-error {
+      color: #fb7185;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .auth-hint {
+      margin-top: 20px;
+      color: var(--text-muted);
+    }
+
+    .auth-hint code {
+      background: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #fda4af;
+    }
+
+    /* Dashboard */
+    .dashboard-wrapper {
+      max-width: 1100px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .admin-header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text-light);
+    }
+
+    .header-subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-primary-admin {
+      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary-admin:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 15px rgba(244, 63, 94, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--card-bg);
+      color: var(--text-light);
+      border: 1px solid var(--card-border);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover { background: #334155; }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-outline:hover { color: #fff; border-color: #64748b; }
+
+    .btn-danger-outline {
+      background: transparent;
+      color: #fb7185;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-danger-outline:hover {
+      background: rgba(244, 63, 94, 0.15);
+      border-color: var(--primary-pink);
+    }
+
+    .inline-btn { width: auto; display: inline-block; margin-top: 16px; }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .stat-icon {
+      font-size: 2.2rem;
+      background: rgba(255, 255, 255, 0.04);
+      width: 54px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+    }
+
+    .stat-number {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Toolbar */
+    .toolbar-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 400px;
+      min-width: 260px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px 10px 38px;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .search-box input:focus { border-color: var(--primary-pink); }
+
+    .export-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Responses Grid */
+    .responses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .response-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .response-card:hover {
+      transform: translateY(-3px);
+      border-color: #475569;
+    }
+
+    .response-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .response-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .response-date {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .btn-card-delete {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 4px 6px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-card-delete:hover {
+      color: #fb7185;
+      background: rgba(244, 63, 94, 0.1);
+    }
+
+    .qa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .qa-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .qa-question {
+      color: #cbd5e1;
+      flex: 1;
+      padding-right: 12px;
+    }
+
+    .qa-badge {
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge-yes {
+      background: var(--yes-bg);
+      color: var(--yes-color);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-no {
+      background: var(--no-bg);
+      color: var(--no-color);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+
+    .insta-highlight-card {
+      background: rgba(244, 63, 94, 0.1);
+      border: 1px dashed rgba(244, 63, 94, 0.35);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .insta-link {
+      color: #f472b6;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .insta-link:hover { text-decoration: underline; }
+
+    .btn-copy-insta {
+      background: #334155;
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .note-bubble {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      font-style: italic;
+    }
+
+    .empty-state, .loading-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      background: var(--card-bg);
+      border: 1px dashed var(--card-border);
+      border-radius: var(--radius-lg);
+    }
+
+    .empty-icon { font-size: 3.5rem; margin-bottom: 14px; }
+    .empty-state h3 { font-size: 1.4rem; margin-bottom: 6px; }
+    .empty-state p { color: var(--text-muted); }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid rgba(244, 63, 94, 0.2);
+      border-top-color: var(--primary-pink);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e293b;
+      border: 1px solid var(--primary-pink);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      z-index: 1000;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 600px) {
+      .admin-header { flex-direction: column; align-items: flex-start; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .toolbar-section { flex-direction: column; align-items: stretch; }
+      .search-box { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Glow -->
+  <div class="admin-bg">
+    <div class="blob-glow blob-top"></div>
+    <div class="blob-glow blob-bottom"></div>
+  </div>
+
+  <!-- Auth Screen (PIN Login) -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-icon">🔐</div>
+      <h2>Secret Admin Portal</h2>
+      <p>Enter your 4-digit PIN to view your crush's answers</p>
+      
+      <form id="login-form">
+        <div class="pin-input-wrap">
+          <input type="password" id="admin-pin-input" placeholder="Enter PIN (Default: 1234)" maxlength="20" autofocus autocomplete="current-password">
+        </div>
+        <p id="auth-error" class="auth-error hidden">Incorrect PIN. Please try again.</p>
+        <button type="submit" id="btn-login" class="btn-primary-admin">Unlock Dashboard 💖</button>
+      </form>
+
+      <div class="auth-hint">
+        <small>Default PIN: <code>1234</code></small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Screen -->
+  <div id="dashboard-screen" class="dashboard-wrapper hidden">
+    <header class="admin-header">
+      <div class="header-left">
+        <h1>💌 Crush Responses Dashboard</h1>
+        <p class="header-subtitle">Real-time answers & contact details</p>
+      </div>
+      <div class="header-actions">
+        <button id="btn-refresh" class="btn-secondary">🔄 Refresh</button>
+        <a href="/" target="_blank" class="btn-secondary">👀 View Site</a>
+        <button id="btn-logout" class="btn-danger-outline">🔒 Lock</button>
+      </div>
+    </header>
+
+    <!-- Stats -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">💌</div>
+        <div class="stat-content">
+          <div class="stat-number" id="stat-total">0</div>
+          <div class="stat-label">Total Responses</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">☕🌸</div>
+        <div class="stat-content">
+          <div class="stat-number" id="stat-date-yes">0</div>
+          <div class="stat-label">Said Yes to Date!</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">❤️✨</div>
+        <div class="stat-content">
+          <div class="stat-number" id="stat-more-yes">0</div>
+          <div class="stat-label">Interested in More</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📸</div>
+        <div class="stat-content">
+          <div class="stat-number" id="stat-insta-count">0</div>
+          <div class="stat-label">Insta Handles Shared</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Toolbar -->
+    <section class="toolbar-section">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Search by name or Instagram...">
+      </div>
+      <div class="export-actions">
+        <button id="btn-export-csv" class="btn-outline">📊 Export CSV</button>
+        <button id="btn-export-json" class="btn-outline">📋 Export JSON</button>
+        <button id="btn-clear-all" class="btn-danger-outline">🗑️ Clear All</button>
+      </div>
+    </section>
+
+    <!-- Responses -->
+    <main class="responses-container">
+      <div id="loading-spinner" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading responses...</p>
+      </div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-icon">📭</div>
+        <h3>No responses yet!</h3>
+        <p>Share your questionnaire link with your crush to start collecting answers.</p>
+        <a href="/" target="_blank" class="btn-primary-admin inline-btn">Open Questionnaire Link ✨</a>
+      </div>
+
+      <div id="responses-grid" class="responses-grid"></div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      let adminToken = sessionStorage.getItem('admin_token') || '';
+      let allResponses = [];
+
+      const authScreen = document.getElementById('auth-screen');
+      const dashboardScreen = document.getElementById('dashboard-screen');
+      const loginForm = document.getElementById('login-form');
+      const adminPinInput = document.getElementById('admin-pin-input');
+      const authError = document.getElementById('auth-error');
+
+      const statTotal = document.getElementById('stat-total');
+      const statDateYes = document.getElementById('stat-date-yes');
+      const statMoreYes = document.getElementById('stat-more-yes');
+      const statInstaCount = document.getElementById('stat-insta-count');
+
+      const responsesGrid = document.getElementById('responses-grid');
+      const loadingSpinner = document.getElementById('loading-spinner');
+      const emptyState = document.getElementById('empty-state');
+      const searchInput = document.getElementById('search-input');
+
+      const btnRefresh = document.getElementById('btn-refresh');
+      const btnLogout = document.getElementById('btn-logout');
+      const btnExportCsv = document.getElementById('btn-export-csv');
+      const btnExportJson = document.getElementById('btn-export-json');
+      const btnClearAll = document.getElementById('btn-clear-all');
+      const toast = document.getElementById('toast');
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 3000);
+      }
+
+      if (adminToken) showDashboard();
+
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pin = adminPinInput.value.trim();
+        if (!pin) return;
+
+        try {
+          const res = await fetch('/api/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin })
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            adminToken = data.token;
+            sessionStorage.setItem('admin_token', adminToken);
+            authError.classList.add('hidden');
+            showDashboard();
+            showToast('Welcome back! 💌');
+          } else {
+            authError.textContent = data.error || 'Incorrect PIN.';
+            authError.classList.remove('hidden');
+          }
+        } catch (err) {
+          authError.textContent = 'Server connection error.';
+          authError.classList.remove('hidden');
+        }
+      });
+
+      btnLogout.addEventListener('click', () => {
+        adminToken = '';
+        sessionStorage.removeItem('admin_token');
+        dashboardScreen.classList.add('hidden');
+        authScreen.classList.remove('hidden');
+        adminPinInput.value = '';
+        showToast('Dashboard locked 🔒');
+      });
+
+      function showDashboard() {
+        authScreen.classList.add('hidden');
+        dashboardScreen.classList.remove('hidden');
+        fetchResponses();
+      }
+
+      async function fetchResponses() {
+        loadingSpinner.classList.remove('hidden');
+        emptyState.classList.add('hidden');
+
+        try {
+          const res = await fetch('/api/admin/responses', {
+            headers: { 'X-Admin-PIN': adminToken }
+          });
+          if (res.status === 401) {
+            btnLogout.click();
+            return;
+          }
+          const data = await res.json();
+          allResponses = data.responses || [];
+          updateStats(allResponses);
+          renderResponses(allResponses);
+        } catch (err) {
+          showToast('Error loading responses.');
+        } finally {
+          loadingSpinner.classList.add('hidden');
+        }
+      }
+
+      function updateStats(responses) {
+        statTotal.textContent = responses.length;
+        statDateYes.textContent = responses.filter(r => (r.q3_cute_date || '').toLowerCase().includes('yes')).length;
+        statMoreYes.textContent = responses.filter(r => (r.q4_more_between_us || '').toLowerCase().includes('yes')).length;
+        statInstaCount.textContent = responses.filter(r => (r.instagram_handle || '').trim().length > 0).length;
+      }
+
+      function renderResponses(responses) {
+        responsesGrid.innerHTML = '';
+        const search = searchInput.value.trim().toLowerCase();
+        const filtered = responses.filter(r => {
+          const name = (r.name || '').toLowerCase();
+          const insta = (r.instagram_handle || '').toLowerCase();
+          return name.includes(search) || insta.includes(search);
+        });
+
+        if (filtered.length === 0) {
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+
+        filtered.forEach(r => {
+          const card = document.createElement('div');
+          card.className = 'response-card';
+
+          const isDateYes = (r.q3_cute_date || '').toLowerCase().includes('yes');
+          const isMoreYes = (r.q4_more_between_us || '').toLowerCase().includes('yes');
+          const isBoyfriendYes = (r.q1_boyfriend || '').toLowerCase().includes('yes');
+          const isTalkYes = (r.q2_talk || '').toLowerCase().includes('yes');
+          const isInstaYes = (r.q5_insta_permission || '').toLowerCase().includes('yes');
+
+          let instaSection = '';
+          if (r.instagram_handle) {
+            const cleanHandle = r.instagram_handle.replace(/^@/, '');
+            instaSection = `
+              <div class="insta-highlight-card">
+                <a href="https://instagram.com/${cleanHandle}" target="_blank" rel="noopener" class="insta-link">
+                  📸 @${cleanHandle}
+                </a>
+                <button class="btn-copy-insta" data-handle="@${cleanHandle}">Copy</button>
+              </div>
+            `;
+          }
+
+          let noteSection = r.extra_note ? `<div class="note-bubble">💬 "${escapeHtml(r.extra_note)}"</div>` : '';
+
+          card.innerHTML = `
+            <div class="response-header">
+              <div>
+                <div class="response-name">✨ ${escapeHtml(r.name)}</div>
+                <div class="response-date">🕒 ${r.submitted_at || 'Recently'}</div>
+              </div>
+              <button class="btn-card-delete" data-id="${r.id}">🗑️</button>
+            </div>
+
+            <div class="qa-list">
+              <div class="qa-item">
+                <span class="qa-question">1. Has Boyfriend?</span>
+                <span class="qa-badge ${isBoyfriendYes ? 'badge-no' : 'badge-yes'}">${isBoyfriendYes ? 'Yes 🫣' : 'No ✨'}</span>
+              </div>
+              <div class="qa-item">
+                <span class="qa-question">2. Can Talk?</span>
+                <span class="qa-badge ${isTalkYes ? 'badge-yes' : 'badge-no'}">${isTalkYes ? 'Yes 🌸' : 'No 🙈'}</span>
+              </div>
+              <div class="qa-item">
+                <span class="qa-question">3. Cute Date? 🌸</span>
+                <span class="qa-badge ${isDateYes ? 'badge-yes' : 'badge-no'}">${isDateYes ? 'Yes! 🥰' : 'No 🥺'}</span>
+              </div>
+              <div class="qa-item">
+                <span class="qa-question">4. More Between Us? ❤️</span>
+                <span class="qa-badge ${isMoreYes ? 'badge-yes' : 'badge-no'}">${isMoreYes ? 'Yes! 💖' : 'No 🤍'}</span>
+              </div>
+              <div class="qa-item">
+                <span class="qa-question">5. Insta Shared?</span>
+                <span class="qa-badge ${isInstaYes ? 'badge-yes' : 'badge-no'}">${isInstaYes ? 'Yes 📸' : 'No 🙈'}</span>
+              </div>
+            </div>
+
+            ${instaSection}
+            ${noteSection}
+          `;
+
+          responsesGrid.appendChild(card);
+        });
+
+        document.querySelectorAll('.btn-copy-insta').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const handle = btn.getAttribute('data-handle');
+            navigator.clipboard.writeText(handle).then(() => showToast(`Copied ${handle}! 📋`));
+          });
+        });
+
+        document.querySelectorAll('.btn-card-delete').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-id');
+            if (confirm(`Delete response #${id}?`)) {
+              await fetch(`/api/admin/responses/${id}`, {
+                method: 'DELETE',
+                headers: { 'X-Admin-PIN': adminToken }
+              });
+              showToast('Response deleted.');
+              fetchResponses();
+            }
+          });
+        });
+      }
+
+      btnClearAll.addEventListener('click', async () => {
+        if (confirm('Delete ALL responses?')) {
+          await fetch('/api/admin/responses/all', {
+            method: 'DELETE',
+            headers: { 'X-Admin-PIN': adminToken }
+          });
+          showToast('All responses cleared.');
+          fetchResponses();
+        }
+      });
+
+      searchInput.addEventListener('input', () => renderResponses(allResponses));
+      btnRefresh.addEventListener('click', () => { fetchResponses(); showToast('Updated! 🔄'); });
+
+      btnExportCsv.addEventListener('click', () => {
+        window.location.href = `/api/admin/export?format=csv&token=${adminToken}`;
+      });
+
+      btnExportJson.addEventListener('click', () => {
+        const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(allResponses, null, 2));
+        const dlAnchor = document.createElement('a');
+        dlAnchor.setAttribute('href', dataStr);
+        dlAnchor.setAttribute('download', 'crush_responses.json');
+        dlAnchor.click();
+      });
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      setInterval(() => {
+        if (adminToken && !dashboardScreen.classList.contains('hidden')) fetchResponses();
+      }, 12000);
+    });
+  </script>
+</body>
+</html>
